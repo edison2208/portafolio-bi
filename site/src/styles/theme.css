@@ -1,0 +1,18 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@import "./tokens.css";
+@import "./shared.css";
+
+/* Release 1: solo modo claro. Sin variante dark ni toggle. */
+@theme inline {
+  --font-sans: var(--jz-font-sans);
+  --font-mono: var(--jz-font-mono);
+  --color-background: var(--jz-bg);
+  --color-foreground: var(--jz-text);
+  --color-accent: var(--jz-accent);
+  --color-muted: var(--jz-text-muted);
+  --color-border: var(--jz-border);
+  --radius-md: var(--jz-radius-md);
+}
+
+:focus-visible { outline: none; box-shadow: var(--jz-shadow-focus); }

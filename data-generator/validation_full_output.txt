@@ -1,0 +1,27 @@
+=== KPI globales (DATOS SINTÉTICOS) ===
+         offered: 628,150.0
+         AHT_sec: 417.4
+          SL_pct: 73.6
+         ASA_sec: 27.3
+     abandon_pct: 6.0
+   occupancy_pct: 74.0
+   adherence_pct: 94.0
+   shrinkage_pct: 20.4
+ utilization_pct: 61.8
+
+=== Por cola ===
+     cola  offered  AHT_sec  SL_pct  ASA_sec  abandon_pct  occupancy_pct  adherence_pct  shrinkage_pct  utilization_pct
+   Ventas   196063    380.2    74.7     24.9          5.9           74.4           93.9           20.5             62.1
+  Soporte   195203    539.7    75.5     27.0          5.2           76.5           93.8           20.4             63.9
+ Cobranza   167501    301.5    71.2     24.8          7.0           72.7           94.1           20.4             60.6
+Retención    69383    452.4    70.6     41.3          6.5           67.6           94.6           19.9             56.4
+
+=== Chequeos ===
+OK    SL 70-90%
+OK    Abandono 3-10%
+OK    Ocupación 72-90%
+OK    Adherencia 85-97%
+OK    Shrinkage 18-35%
+OK    answered+abandoned=offered
+OK    talk+hold+acw=handle
+OK    within20s<=answered

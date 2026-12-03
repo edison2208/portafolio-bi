@@ -1,0 +1,67 @@
+---
+titulo: "Productividad y ocupación de agentes"
+resumen: "Lectura conjunta de ocupación, adherencia y shrinkage, para no confundir un equipo ocupado con un equipo productivo."
+orden: 2
+etiquetas: ["Power BI", "DAX", "Power Query"]
+herramientas: ["Power BI", "DAX", "SQL"]
+estado: "mvp"
+kpis:
+  - { etiqueta: "Ocupación", valor: "74 %" }
+  - { etiqueta: "Adherencia", valor: "94 %" }
+  - { etiqueta: "Shrinkage", valor: "20 %" }
+tablero:
+  alt: "Informe interactivo con datos sintéticos"
+---
+import KpiCallout from '../../components/KpiCallout.astro';
+import StarModel from '../../components/StarModel.astro';
+import CodeTabs from '../../components/CodeTabs.astro';
+import DashboardSlot from '../../components/DashboardSlot.astro';
+import prodSql from '../../code/caso2/productividad_por_agente.sql?raw';
+import shrSql from '../../code/caso2/shrinkage_por_motivo.sql?raw';
+import medidas from '../../code/caso2/medidas.dax?raw';
+
+## 1. Problema
+
+Con la misma dotación se puede atender mejor o peor según cómo se use el tiempo.
+
+**¿Qué tan ocupados están los agentes, cuánto del tiempo programado se cumple y a dónde se va el que no se usa en llamadas?**
+
+## 2. Datos
+
+Datos **sintéticos** del mismo paquete del caso 1: 240 agentes ficticios, tres turnos, cuatro colas, con ausentismo, llegadas tarde, pausas, capacitación y otros auxiliares. Cada registro es agente × intervalo de 30 minutos; hay un resumen diario para análisis rápidos.
+
+## 3. Modelo
+
+<StarModel
+  hecho={{ name: 'fact_agent_interval', fields: ['date_key · interval_id · agent_id', 'scheduled_sec', 'logged_in_sec', 'on_call_sec', 'acw_sec', 'available_sec', 'aux_*_sec'] }}
+  dimensiones={[
+    { name: 'dim_date', slot: 'top', fields: ['date_key (PK)', 'date', 'Año · Mes · Semana'] },
+    { name: 'dim_agent', slot: 'left', fields: ['agent_id (PK)', 'agent_name', 'queue_id', 'shift_id'] },
+    { name: 'dim_interval', slot: 'right', fields: ['interval_id (PK)', 'interval_start', 'franja'] },
+    { name: 'dim_queue / dim_shift', slot: 'bottom', fields: ['vía dim_agent', 'queue_name', 'shift_name'] },
+  ]}
+/>
+
+## 4. Tablero
+
+Informe interactivo con tres páginas (Resumen, Agentes, Shrinkage) y filtros por cola, mes y turno. Usa los mismos CSV sintéticos que el caso 1; cada gráfico tiene un resumen en texto y una tabla de datos.
+
+<DashboardSlot caso="productividad-agentes" titulo="Productividad y ocupación de agentes" />
+
+## 5. Hallazgos
+
+Cifras del conjunto sintético, como ejemplo de presentación. Las actualizaré con los números del informe de Power BI cuando lo publique.
+
+<div class="kpi-grid">
+  <KpiCallout etiqueta="Ocupación" valor="74,0 %" nota="Ocupación = (llamada + ACW) / (llamada + ACW + disponible). Por cola va de 67,6 % (Retención) a 76,5 % (Soporte). La utilización, que usa el tiempo conectado, es menor (61,8 %)." />
+  <KpiCallout etiqueta="Adherencia" valor="94,0 %" nota="El tiempo fuera de lo programado concentra ausencias, tardanzas y auxiliares no autorizados." />
+  <KpiCallout variant="neutral" etiqueta="Shrinkage" valor="20,4 %" nota="Suma de ausentismo, tardanzas, pausas, almuerzo, capacitación, coaching, reuniones, baños y otros." />
+</div>
+
+## 6. Código
+
+<CodeTabs tabs={[
+  { label: 'SQL', lang: 'sql', code: prodSql, titulo: 'Productividad por agente' },
+  { label: 'SQL', lang: 'sql', code: shrSql, titulo: 'Shrinkage por motivo' },
+  { label: 'DAX', lang: 'dax', code: medidas, titulo: 'Medidas' },
+]} />

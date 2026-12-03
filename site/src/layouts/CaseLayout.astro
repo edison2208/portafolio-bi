@@ -1,0 +1,52 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { site } from '../data/site';
+interface Props {
+  titulo: string;
+  resumen: string;
+  etiquetas: string[];
+  herramientas: string[];
+  borrador: boolean;
+  caso: string;
+  otroCaso: { href: string; label: string };
+}
+const { titulo, resumen, etiquetas, herramientas, borrador, caso, otroCaso } = Astro.props;
+---
+<BaseLayout title={titulo} description={resumen} nav="light" active="casos">
+  <header class="case-hero container">
+    <p class="crumb"><a href="/">Inicio</a> · <a href="/#casos">Casos</a> · {titulo}</p>
+    {borrador && <p class="draft-note">Borrador. Esta página no se publica ni se enlaza.</p>}
+    <span class="badge-demo">Caso demostrativo · datos ficticios</span>
+    <h1 style="margin-top:12px">{titulo}</h1>
+    <p class="hero-sub" style="margin-top:12px;max-width:40rem">{resumen}</p>
+    <div class="meta">
+      {herramientas.map((h) => <span class="chip">{h}</span>)}
+      {etiquetas.filter((e) => !herramientas.includes(e)).map((e) => <span class="chip">{e}</span>)}
+    </div>
+  </header>
+
+  <div class="container" style="padding-bottom:88px">
+    <div class="prose-block">
+      <slot />
+    </div>
+  </div>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="contact-box">
+        <div>
+          <h2>¿Quieres ver el otro caso?</h2>
+          <p>{otroCaso.label}, también con datos ficticios.</p>
+        </div>
+        <div class="contact-actions">
+          <a class="btn btn-primary btn-lg" href={otroCaso.href}>Ver el otro caso</a>
+          <a class="btn btn-secondary btn-lg" href={site.cvPath} download data-track="cv" data-track-case={caso}>Descargar HV</a>
+        </div>
+      </div>
+      <div class="footer">
+        <span>{site.name} · {site.location}</span>
+        <span>Caso demostrativo con datos ficticios</span>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

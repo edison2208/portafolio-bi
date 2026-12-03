@@ -1,0 +1,65 @@
+{
+  "name": "John Zapata Ops BI",
+  "dataColors": [
+    "#1F3350",
+    "#2F6FB0",
+    "#5FB0FF",
+    "#5B6775",
+    "#8CC8FF",
+    "#16263E",
+    "#1F7A4D",
+    "#B8C6D8"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1F3350",
+  "tableAccent": "#2F6FB0",
+  "good": "#1F7A4D",
+  "neutral": "#2F6FB0",
+  "bad": "#B42318",
+  "maximum": "#1F3350",
+  "center": "#2F6FB0",
+  "minimum": "#8CC8FF",
+  "textClasses": {
+    "callout": {
+      "fontSize": 28,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1F3350"
+    },
+    "title": {
+      "fontSize": 11,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#5B6775"
+    },
+    "header": {
+      "fontSize": 12,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1F3350"
+    },
+    "label": {
+      "fontSize": 10,
+      "fontFace": "Segoe UI",
+      "color": "#5B6775"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#FFFFFF" } } }],
+        "border": [{ "color": { "solid": { "color": "#D5DAE0" } }, "show": true, "radius": 4 }],
+        "visualHeader": [{ "foreground": { "solid": { "color": "#1F3350" } } }]
+      }
+    },
+    "card": {
+      "*": {
+        "labels": [{ "color": { "solid": { "color": "#1F3350" } }, "fontSize": 28, "fontFamily": "Segoe UI Semibold" }],
+        "categoryLabels": [{ "color": { "solid": { "color": "#5B6775" } }, "fontSize": 11 }]
+      }
+    },
+    "slicer": {
+      "*": {
+        "items": [{ "fontColor": { "solid": { "color": "#1F3350" } } }]
+      }
+    }
+  },
+  "_comment": "Importar en Power BI: Vista > Temas > Examinar temas. Los colores de datos priorizan navy y azul de marca. No usar #5FB0FF ni #8CC8FF como texto sobre fondo blanco del tablero."
+}

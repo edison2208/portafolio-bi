@@ -1,0 +1,112 @@
+---
+import '../styles/theme.css';
+import { site } from '../data/site';
+interface Props {
+  title?: string;
+  description?: string;
+  nav?: 'dark' | 'light';
+  active?: string;
+}
+const { title, description = site.headline, nav = 'light', active } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.role}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ga4Id = (import.meta.env.PUBLIC_GA4_ID as string | undefined) ?? '';
+const cfToken = (import.meta.env.PUBLIC_CF_BEACON_TOKEN as string | undefined) ?? '';
+const links = [
+  { href: '/#casos', id: 'casos', label: 'Casos' },
+  { href: '/#stack', id: 'stack', label: 'Stack' },
+  { href: '/#enfoque', id: 'enfoque', label: 'Enfoque' },
+  { href: '/#sobre', id: 'sobre', label: 'Sobre mí' },
+  { href: '/#contacto', id: 'contacto', label: 'Contacto' },
+];
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="color-scheme" content="light" />
+    <!-- TODO(consentimiento): no asignar PUBLIC_GA4_ID en producción sin banner de cookies (Ley 1581; GDPR si hay visitantes de la UE). -->
+    {ga4Id && (
+      <>
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`}></script>
+        <script is:inline define:vars={{ ga4Id }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){ dataLayer.push(arguments); }
+          window.gtag = gtag;
+          gtag('js', new Date());
+          gtag('config', ga4Id, { anonymize_ip: true });
+        </script>
+      </>
+    )}
+    {cfToken && (
+      <script defer src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: cfToken })}></script>
+    )}
+  </head>
+  <body>
+    <a class="skip" href="#main">Saltar al contenido</a>
+    <div class="preview-banner" role="note">Versión preliminar · tableros de ejemplo</div>
+    {nav === 'dark' ? (
+      <div class="hero-wrap">
+        <header class="container">
+          <nav class="nav" aria-label="Principal">
+            <a class="nav-brand" href="/#inicio"><span class="nav-mark">{site.initials}</span>{site.shortName}</a>
+            <ul class="nav-links">
+              {links.map((l) => (
+                <li><a href={l.href} class={active === l.id ? 'is-active' : undefined}>{l.label}</a></li>
+              ))}
+            </ul>
+            <button class="nav-burger" type="button" aria-label="Abrir menú" aria-expanded="false" data-nav-burger>☰</button>
+          </nav>
+        </header>
+        <div class="nav-drawer" data-nav-drawer hidden>
+          {links.map((l) => <a href={l.href}>{l.label}</a>)}
+        </div>
+        <slot name="hero" />
+      </div>
+    ) : (
+      <header class="nav-page">
+        <div class="container">
+          <nav class="nav nav-light" aria-label="Principal">
+            <a class="nav-brand" href="/"><span class="nav-mark">{site.initials}</span>{site.shortName}</a>
+            <ul class="nav-links">
+              {links.map((l) => (
+                <li><a href={l.href} class={active === l.id ? 'is-active' : undefined}>{l.label}</a></li>
+              ))}
+            </ul>
+            <button class="nav-burger" type="button" aria-label="Abrir menú" aria-expanded="false" data-nav-burger style="color:var(--jz-text);border-color:var(--jz-border)">☰</button>
+          </nav>
+        </div>
+        <div class="nav-drawer" data-nav-drawer hidden>
+          {links.map((l) => <a href={l.href}>{l.label}</a>)}
+        </div>
+      </header>
+    )}
+    <main id="main">
+      <slot />
+    </main>
+    <script>
+      import '../scripts/track';
+      document.querySelectorAll('[data-nav-burger]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const header = btn.closest('header, .hero-wrap');
+          const drawer = header?.querySelector('[data-nav-drawer]');
+          if (!drawer) return;
+          const open = drawer.classList.toggle('is-open');
+          drawer.toggleAttribute('hidden', !open);
+          btn.setAttribute('aria-expanded', String(open));
+          btn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+        });
+      });
+    </script>
+  </body>
+</html>

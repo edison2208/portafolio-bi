@@ -1,0 +1,75 @@
+---
+titulo: "AHT y nivel de servicio por cola y franja"
+resumen: "Cómo se ve el incumplimiento de un SLA 80/20 cuando se parte por cola y por hora, no solo por el promedio del día."
+orden: 1
+etiquetas: ["Power BI", "DAX", "SQL"]
+herramientas: ["Power BI", "DAX", "SQL", "Power Query"]
+estado: "mvp"
+kpis:
+  - { etiqueta: "SL 80/20", valor: "73,6 %" }
+  - { etiqueta: "AHT", valor: "417 s" }
+  - { etiqueta: "Abandono", valor: "6,0 %" }
+tablero:
+  alt: "Informe interactivo con datos sintéticos"
+---
+import KpiCallout from '../../components/KpiCallout.astro';
+import StarModel from '../../components/StarModel.astro';
+import CodeTabs from '../../components/CodeTabs.astro';
+import DashboardSlot from '../../components/DashboardSlot.astro';
+import slSql from '../../code/caso1/sl_por_cola_intervalo.sql?raw';
+import bajoMetaSql from '../../code/caso1/intervalos_bajo_meta.sql?raw';
+import medidas from '../../code/caso1/medidas.dax?raw';
+import carga from '../../code/caso1/carga_fact_intervals.pq?raw';
+
+## 1. Problema
+
+Un contact center de voz con cuatro colas (ventas, soporte, cobranza y retención) tiene una meta de **80 % de las llamadas atendidas en 20 segundos** (SLA 80/20). Los promedios mensuales esconden dónde falla la operación.
+
+**¿En qué colas, días e intervalos de 30 minutos se pierde el nivel de servicio, y cuánto cuesta en abandono?**
+
+## 2. Datos
+
+Los datos son **sintéticos**: 90 días (enero–marzo de 2026), generados con semilla fija y empaquetados en `entregables/john-zapata-datos-sinteticos-v1.zip`. No hay información de ninguna empresa real.
+
+- `fact_intervals`: un registro por día × intervalo de 30 min × cola.
+- Medidas: ofrecidas, atendidas, abandonadas, atendidas en ≤ 20 s, tiempo de manejo (talk, hold, ACW) y espera acumulada.
+
+## 3. Modelo
+
+<StarModel
+  hecho={{ name: 'fact_intervals', fields: ['date_key · interval_id · queue_id', 'offered', 'answered', 'abandoned', 'answered_within_20s', 'handle_time_sec'] }}
+  dimensiones={[
+    { name: 'dim_date', slot: 'top', fields: ['date_key (PK)', 'date', 'Año · Mes · Semana', 'day_name'] },
+    { name: 'dim_queue', slot: 'left', fields: ['queue_id (PK)', 'queue_name', 'channel', 'sla_target_pct'] },
+    { name: 'dim_interval', slot: 'right', fields: ['interval_id (PK)', 'interval_start', 'hour', 'franja'] },
+  ]}
+/>
+
+Las razones (SL, AHT, abandono) se calculan **como medidas DAX** y nunca se promedian columnas.
+
+## 4. Tablero
+
+Informe interactivo con tres páginas (Resumen, Colas, Intervalos) y filtros por cola y mes. Se calcula en el navegador con los mismos CSV sintéticos del paquete de datos, así que sus cifras coinciden con las tablas, los hallazgos y las consultas de esta página. Cada gráfico tiene un resumen en texto y una tabla de datos.
+
+<DashboardSlot caso="aht-sla-abandono" titulo="AHT y nivel de servicio por cola y franja" />
+
+## 5. Hallazgos
+
+Cifras del conjunto sintético (corrida completa de 90 días, semilla 42). Cada una lleva el rótulo de dato ficticio. Las actualizaré con los números del informe de Power BI cuando lo publique.
+
+<div class="kpi-grid">
+  <KpiCallout etiqueta="SLA 80/20 consolidado" desde="73,6 %" meta="meta 80 %" nota="Por debajo de la meta global. Ninguna cola llega a 80 %: Ventas 74,7 %, Soporte 75,5 %, Cobranza 71,2 % y Retención 70,6 %. Los lunes caen a 64,6 %." />
+  <KpiCallout etiqueta="Abandono" valor="6,0 %" nota="Sube hasta 12,9 % a las 10:30 (SL 50,5 %) y baja a 2,8 % a las 19:00 (SL 85,8 %)." />
+  <KpiCallout variant="neutral" etiqueta="AHT global" valor="417 s" nota="Soporte tiene el AHT más alto (~540 s); Cobranza, el más bajo (~302 s)." />
+</div>
+
+## 6. Código
+
+Consultas y medidas clave. El mismo cálculo existe en SQL y en DAX para verificar que ambos resultados coinciden. El resaltado usa el tema Shiki *john-zapata-navy*.
+
+<CodeTabs tabs={[
+  { label: 'SQL', lang: 'sql', code: slSql, titulo: 'SL por cola e intervalo' },
+  { label: 'SQL', lang: 'sql', code: bajoMetaSql, titulo: 'Intervalos bajo meta' },
+  { label: 'DAX', lang: 'dax', code: medidas, titulo: 'Medidas' },
+  { label: 'M', lang: 'powerquery', code: carga, titulo: 'Carga y tipado' },
+]} />

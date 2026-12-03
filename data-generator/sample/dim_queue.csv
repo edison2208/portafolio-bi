@@ -1,0 +1,5 @@
+queue_id,queue_name,channel,sla_target_pct,sla_threshold_sec,aht_target_sec,abandon_target_pct
+1,Ventas,Voz,0.8,20,390,0.06
+2,Soporte,Voz,0.8,20,560,0.05
+3,Cobranza,Voz,0.8,20,310,0.08
+4,Retención,Voz,0.8,20,470,0.04

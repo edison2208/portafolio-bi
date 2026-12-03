@@ -1,0 +1,76 @@
+---
+// Informe interactivo con datos sintéticos (réplica web de una página de informe de BI).
+// Los agregados salen de los CSV del ZIP (site/scripts/build-report-data.py).
+interface Props { caso: '1' | '2'; titulo: string }
+const { caso, titulo } = Astro.props;
+const meses = ['enero', 'febrero', 'marzo'];
+const colas = ['Ventas', 'Soporte', 'Cobranza', 'Retención'];
+const id = `rep${caso}`;
+type Panel = { key: string; tab: string; charts: { key: string; title: string }[]; extra?: string };
+const panels: Panel[] = caso === '1'
+  ? [
+      { key: 'resumen', tab: 'Resumen', charts: [{ key: 'aht', title: 'AHT por cola (s)' }, { key: 'sl', title: 'SLA 80/20 por cola (%)' }] },
+      { key: 'colas', tab: 'Colas', charts: [{ key: 'ab', title: 'Abandono por cola (%)' }], extra: 'colas' },
+      { key: 'intervalos', tab: 'Intervalos', charts: [{ key: 'heat', title: 'SL por día y franja de 30 min (%)' }] },
+    ]
+  : [
+      { key: 'resumen', tab: 'Resumen', charts: [{ key: 'cola', title: 'Ocupación, adherencia y shrinkage por cola (%)' }] },
+      { key: 'agentes', tab: 'Agentes', charts: [{ key: 'rank', title: 'Ranking de agentes' }, { key: 'disp', title: 'Ocupación vs adherencia por agente' }] },
+      { key: 'shrinkage', tab: 'Shrinkage', charts: [{ key: 'shr', title: 'Shrinkage por motivo (% del tiempo programado)' }] },
+    ];
+---
+<section class="rep" id={id} data-report={caso} aria-label={`Informe interactivo: ${titulo}`}>
+  <div class="rep-bar">
+    <span class="rep-logo" aria-hidden="true"></span>
+    <strong>{titulo}</strong>
+    <span class="rep-sub">Informe interactivo · generado con los CSV sintéticos</span>
+    <span class="badge-demo">Datos ficticios</span>
+  </div>
+  <div class="rep-slicers" role="group" aria-label="Filtros del informe">
+    <label>Cola
+      <select data-sel="cola"><option value="all">Todas</option>{colas.map((c, i) => <option value={i}>{c}</option>)}</select>
+    </label>
+    <label>Mes
+      <select data-sel="mes"><option value="all">Ene–Mar 2026</option>{meses.map((m, i) => <option value={i}>{m[0].toUpperCase() + m.slice(1)}</option>)}</select>
+    </label>
+    {caso === '2' && (
+      <label>Turno
+        <select data-sel="turno"><option value="all">Todos</option><option value="0">Mañana</option><option value="1">Intermedio</option><option value="2">Tarde</option></select>
+      </label>
+    )}
+    {caso === '2' && (
+      <label>Ordenar agentes por
+        <select data-sel="orden"><option value="adh">Adherencia (menor primero)</option><option value="occ">Ocupación (mayor primero)</option><option value="calls">Llamadas (mayor primero)</option></select>
+      </label>
+    )}
+  </div>
+  <div class="rep-kpis" data-kpis aria-live="polite"></div>
+  <div data-tabs>
+    <div class="rep-tabs" role="tablist" aria-label="Páginas del informe">
+      {panels.map((p, i) => <button type="button" role="tab" id={`${id}-t-${p.key}`} aria-controls={`${id}-p-${p.key}`} aria-selected={i === 0} tabindex={i === 0 ? 0 : -1}>{p.tab}</button>)}
+    </div>
+    {panels.map((p, i) => (
+      <div class="rep-panel" role="tabpanel" id={`${id}-p-${p.key}`} aria-labelledby={`${id}-t-${p.key}`} hidden={i !== 0}>
+        <div class={`rep-grid${p.charts.length === 1 && p.key !== 'colas' ? ' is-single' : ''}`}>
+          {p.charts.map((c) => (
+            <figure class="rep-card">
+              <figcaption>{c.title}</figcaption>
+              <div class={`rep-chart${c.key === 'heat' ? ' is-scroll' : ''}`} data-chart={c.key}></div>
+              <p class="rep-summary" data-sum={c.key}></p>
+              <button type="button" class="rep-toggle" data-toggle-table aria-expanded="false" aria-controls={`${id}-tb-${c.key}`}>Ver tabla de datos</button>
+              <div class="rep-tablewrap" id={`${id}-tb-${c.key}`} data-tab={c.key} hidden></div>
+            </figure>
+          ))}
+          {p.extra === 'colas' && <div class="rep-card"><div class="rep-tablewrap is-open" data-colas-table></div></div>}
+        </div>
+      </div>
+    ))}
+  </div>
+  <noscript><p class="rep-noscript">Este informe necesita JavaScript. Las cifras completas están en las tablas de la sección Hallazgos.</p></noscript>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-report]');
+  if (root) {
+    (root.dataset.report === '1' ? import('../scripts/report1') : import('../scripts/report2')).then((m) => m.init(root));
+  }
+</script>

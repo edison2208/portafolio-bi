@@ -1,0 +1,30 @@
+// ── Medidas base ───────────────────────────────────────────────
+Ofrecidas = SUM ( fact_intervals[offered] )
+Atendidas = SUM ( fact_intervals[answered] )
+Abandonadas = SUM ( fact_intervals[abandoned] )
+
+// ── KPIs de servicio ───────────────────────────────────────────
+AHT (seg) =
+DIVIDE ( SUM ( fact_intervals[handle_time_sec] ), [Atendidas] )
+
+SL % =
+DIVIDE ( SUM ( fact_intervals[answered_within_20s] ), [Ofrecidas] )
+
+ASA (seg) =
+DIVIDE ( SUM ( fact_intervals[answer_wait_total_sec] ), [Atendidas] )
+
+Abandono % =
+DIVIDE ( [Abandonadas], [Ofrecidas] )
+
+// ── Metas por cola (vienen de dim_queue) ───────────────────────
+Meta SL % = SELECTEDVALUE ( dim_queue[sla_target_pct], 0.80 )
+
+Cumple SL =
+IF ( [SL %] >= [Meta SL %], "Cumple", "No cumple" )
+
+// ── Comparación en el tiempo ───────────────────────────────────
+SL % semana anterior =
+CALCULATE ( [SL %], DATEADD ( dim_date[date], -7, DAY ) )
+
+Δ SL (pp) =
+( [SL %] - [SL % semana anterior] ) * 100

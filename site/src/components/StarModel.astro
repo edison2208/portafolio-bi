@@ -1,0 +1,23 @@
+---
+interface Dim { name: string; fields: string[]; slot: 'top' | 'left' | 'right' | 'bottom' }
+interface Props { hecho: { name: string; fields: string[] }; dimensiones: Dim[] }
+const { hecho, dimensiones } = Astro.props;
+const slotClass: Record<Dim['slot'], string> = {
+  top: 'schema-fecha', left: 'schema-cola', right: 'schema-franja', bottom: 'schema-agente',
+};
+---
+<div class="schema not-prose">
+  <div class="schema-grid">
+    {dimensiones.map((d) => (
+      <div class={`dim ${slotClass[d.slot]}`}>
+        <div class="tbl-h">{d.name}</div>
+        {d.fields.map((f, i) => <div class:list={['tbl-row', i === 0 && 'key']}>{f}</div>)}
+      </div>
+    ))}
+    <div class="fact schema-fact">
+      <div class="tbl-h">{hecho.name}</div>
+      {hecho.fields.map((f, i) => <div class:list={['tbl-row', i === 0 && 'key']}>{f}</div>)}
+    </div>
+  </div>
+  <p class="schema-caption">Cada dimensión se relaciona 1:* con el hecho (filtro de dimensión a hecho).</p>
+</div>

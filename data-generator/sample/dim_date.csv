@@ -1,0 +1,8 @@
+date,date_key,year,month,month_name,week_iso,day_of_week,day_name,is_weekend,is_holiday,is_open
+2026-02-02,20260202,2026,2,febrero,6,1,lunes,0,0,1
+2026-02-03,20260203,2026,2,febrero,6,2,martes,0,0,1
+2026-02-04,20260204,2026,2,febrero,6,3,miércoles,0,0,1
+2026-02-05,20260205,2026,2,febrero,6,4,jueves,0,0,1
+2026-02-06,20260206,2026,2,febrero,6,5,viernes,0,0,1
+2026-02-07,20260207,2026,2,febrero,6,6,sábado,1,0,1
+2026-02-08,20260208,2026,2,febrero,6,7,domingo,1,0,0

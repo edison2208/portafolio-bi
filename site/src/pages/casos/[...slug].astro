@@ -1,0 +1,29 @@
+---
+import { getCollection, render } from 'astro:content';
+import CaseLayout from '../../layouts/CaseLayout.astro';
+
+export async function getStaticPaths() {
+  const showDrafts = import.meta.env.DEV || import.meta.env.PUBLIC_SHOW_DRAFTS === '1';
+  const casos = await getCollection('casos', ({ data }) => showDrafts || !data.borrador);
+  return casos.map((c) => {
+    const otros = casos.filter((x) => !x.data.borrador && x.id !== c.id);
+    const otro = otros[0];
+    return {
+      params: { slug: c.id },
+      props: {
+        caso: c,
+        otroCaso: otro
+          ? { href: `/casos/${otro.id}/`, label: otro.data.titulo }
+          : { href: '/#casos', label: 'los casos del portafolio' },
+      },
+    };
+  });
+}
+const { caso, otroCaso } = Astro.props;
+const { Content } = await render(caso);
+const d = caso.data;
+---
+<CaseLayout titulo={d.titulo} resumen={d.resumen} etiquetas={d.etiquetas} herramientas={d.herramientas}
+  borrador={d.borrador} caso={caso.id} otroCaso={otroCaso}>
+  <Content />
+</CaseLayout>

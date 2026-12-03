@@ -1,0 +1,4 @@
+shift_id,shift_name,start_time,end_time,start_interval,end_interval,lunch_interval,scheduled_hours
+A,Mañana,07:00,15:30,14,31,22,8.5
+B,Intermedio,11:00,19:30,22,39,30,8.5
+C,Tarde,12:30,21:00,25,42,33,8.5

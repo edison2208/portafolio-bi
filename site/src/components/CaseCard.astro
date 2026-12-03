@@ -1,0 +1,25 @@
+---
+interface Props {
+  href: string;
+  titulo: string;
+  resumen: string;
+  etiquetas?: string[];
+  caso: string;
+  preview?: string;
+}
+const { href, titulo, resumen, etiquetas = [], caso, preview } = Astro.props;
+---
+<article class="case-card">
+  <a href={href} class="case-card-media" data-track="dashboard" data-track-case={caso}>
+    <div class="case-preview" set:html={preview} />
+  </a>
+  <div class="case-card-body">
+    <span class="badge-demo">Dato ficticio</span>
+    <h3>{titulo}</h3>
+    <p>{resumen}</p>
+    <div class="case-card-meta">
+      {etiquetas.map((e) => <span class="chip">{e}</span>)}
+    </div>
+    <a class="case-card-link" href={href} data-track="dashboard" data-track-case={caso}>Ver el caso →</a>
+  </div>
+</article>

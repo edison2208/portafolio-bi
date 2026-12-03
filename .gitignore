@@ -1,0 +1,8 @@
+# CSV sueltos del paquete de datos (van dentro del ZIP)
+entregables/**/*.csv
+# salidas reconstruibles
+site/dist/
+site/.astro/
+site/node_modules/
+data-generator/output/
+data-generator/__pycache__/

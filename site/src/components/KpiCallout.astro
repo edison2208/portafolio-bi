@@ -1,0 +1,19 @@
+---
+interface Props {
+  etiqueta: string;
+  valor: string;
+  desde?: string;
+  meta?: string;
+  nota?: string;
+  variant?: 'up' | 'down' | 'neutral';
+}
+const { etiqueta, valor, desde, meta, nota, variant = 'up' } = Astro.props;
+---
+<article class:list={['kpi', variant === 'neutral' && 'neutral']}>
+  <span class="badge-demo">Dato ficticio</span>
+  <div class="kpi-label">{etiqueta}</div>
+  <div class="kpi-value">
+    {desde ? (<><span class="from">{desde}</span><span class="arrow">→</span>{meta ?? valor}</>) : valor}
+  </div>
+  {nota && <p>{nota}</p>}
+</article>

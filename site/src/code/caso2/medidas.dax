@@ -1,0 +1,31 @@
+// ── Tiempos base (segundos) ────────────────────────────────────
+Programado = SUM ( fact_agent_interval[scheduled_sec] )
+Conectado  = SUM ( fact_agent_interval[logged_in_sec] )
+En llamada = SUM ( fact_agent_interval[on_call_sec] )
+ACW        = SUM ( fact_agent_interval[acw_sec] )
+Disponible = SUM ( fact_agent_interval[available_sec] )
+
+Tiempo ocupado = [En llamada] + [ACW]
+
+// ── KPIs de productividad ──────────────────────────────────────
+Ocupación % =
+DIVIDE ( [Tiempo ocupado], [Tiempo ocupado] + [Disponible] )
+
+Utilización % =
+DIVIDE ( [Tiempo ocupado], [Conectado] )
+
+Adherencia % =
+1 - DIVIDE ( SUM ( fact_agent_interval[out_of_adherence_sec] ), [Programado] )
+
+Tiempo auxiliar =
+SUM ( fact_agent_interval[aux_break_sec] )  + SUM ( fact_agent_interval[aux_lunch_sec] )
++ SUM ( fact_agent_interval[aux_training_sec] ) + SUM ( fact_agent_interval[aux_coaching_sec] )
++ SUM ( fact_agent_interval[aux_meeting_sec] )  + SUM ( fact_agent_interval[aux_bathroom_sec] )
++ SUM ( fact_agent_interval[aux_other_sec] )
+
+Shrinkage % =
+DIVIDE ( [Programado] - [Conectado] + [Tiempo auxiliar], [Programado] )
+
+// ── Ranking de agentes (para el visual de dispersión) ──────────
+Ranking adherencia =
+RANKX ( ALLSELECTED ( dim_agent[agent_name] ), [Adherencia %], , ASC, DENSE )

@@ -1,0 +1,25 @@
+---
+import Report from './Report.astro';
+interface Props {
+  caso: string;
+  titulo: string;
+  video?: string;
+  pbix?: string;
+}
+const { caso, titulo, video, pbix } = Astro.props;
+const n = caso === 'aht-sla-abandono' ? '1' : '2';
+---
+<Report caso={n} titulo={titulo} />
+<div class="pbi-actions">
+  {video ? (
+    <a class="btn btn-secondary on-light" href={video} data-track="video" data-track-case={caso}>Ver walkthrough</a>
+  ) : (
+    <button class="btn btn-secondary on-light is-disabled" type="button" disabled aria-disabled="true" title="Disponible cuando se publique el walkthrough">Ver walkthrough</button>
+  )}
+  {pbix ? (
+    <a class="btn btn-secondary on-light" href={pbix} download data-track="pbix" data-track-case={caso}>Descargar PBIX</a>
+  ) : (
+    <a class="btn btn-secondary on-light is-disabled" href="#" aria-disabled="true" tabindex="-1">Descargar PBIX</a>
+  )}
+</div>
+<p class="pbi-note">Vista interactiva calculada en el navegador con los CSV sintéticos del paquete de datos: no es una captura del PBIX. El walkthrough y el PBIX se publicarán aquí.</p>

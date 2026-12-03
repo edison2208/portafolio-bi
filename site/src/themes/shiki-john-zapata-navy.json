@@ -1,0 +1,134 @@
+{
+  "name": "john-zapata-navy",
+  "type": "dark",
+  "colors": {
+    "editor.background": "#16263E",
+    "editor.foreground": "#E8EEF5",
+    "editor.lineHighlightBackground": "#1F3350",
+    "editorCursor.foreground": "#5FB0FF",
+    "editorLineNumber.foreground": "#8AA0B5",
+    "editorLineNumber.activeForeground": "#B8C6D8",
+    "editor.selectionBackground": "#2F6FB066",
+    "editorWidget.background": "#1F3350",
+    "editorWidget.border": "#2A3F5C",
+    "scrollbarSlider.background": "#2A3F5C88"
+  },
+  "semanticHighlighting": true,
+  "tokenColors": [
+    {
+      "scope": [
+        "comment",
+        "punctuation.definition.comment",
+        "string.comment"
+      ],
+      "settings": {
+        "foreground": "#8AA0B5",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "scope": [
+        "keyword",
+        "keyword.control",
+        "keyword.operator.word",
+        "storage",
+        "storage.type",
+        "storage.modifier"
+      ],
+      "settings": {
+        "foreground": "#5FB0FF"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.function",
+        "support.function",
+        "meta.function-call"
+      ],
+      "settings": {
+        "foreground": "#8CC8FF"
+      }
+    },
+    {
+      "scope": [
+        "string",
+        "string.quoted"
+      ],
+      "settings": {
+        "foreground": "#8ED4B0"
+      }
+    },
+    {
+      "scope": [
+        "constant.numeric",
+        "constant.numeric.integer",
+        "constant.numeric.float"
+      ],
+      "settings": {
+        "foreground": "#F5C96A"
+      }
+    },
+    {
+      "scope": [
+        "variable",
+        "variable.other",
+        "variable.parameter"
+      ],
+      "settings": {
+        "foreground": "#E8EEF5"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.type",
+        "entity.name.class",
+        "support.type",
+        "support.class"
+      ],
+      "settings": {
+        "foreground": "#8CC8FF"
+      }
+    },
+    {
+      "scope": [
+        "punctuation",
+        "keyword.operator"
+      ],
+      "settings": {
+        "foreground": "#B8C6D8"
+      }
+    },
+    {
+      "scope": [
+        "constant.language",
+        "constant.other"
+      ],
+      "settings": {
+        "foreground": "#F5C96A"
+      }
+    },
+    {
+      "scope": [
+        "invalid"
+      ],
+      "settings": {
+        "foreground": "#FF8A80"
+      }
+    }
+  ],
+  "jzTokenMap": {
+    "comment": "#8AA0B5",
+    "keyword": "#5FB0FF",
+    "function": "#8CC8FF",
+    "string": "#8ED4B0",
+    "number": "#F5C96A",
+    "operator": "#B8C6D8",
+    "punctuation": "#B8C6D8",
+    "variable": "#E8EEF5",
+    "type": "#8CC8FF",
+    "background": "#16263E",
+    "foreground": "#E8EEF5",
+    "lineNumber": "#8AA0B5",
+    "note": "Mapa compacto de tokens. Contraste de todos los tokens sobre #16263E ≥ 5,5:1 (comentario 5,63; el resto es más claro)."
+  }
+}

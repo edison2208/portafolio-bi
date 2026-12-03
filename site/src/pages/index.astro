@@ -1,0 +1,150 @@
+---
+import { getCollection } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CaseCard from '../components/CaseCard.astro';
+import { site, stack, tools } from '../data/site';
+import c1 from '../data/report-caso1.json';
+import c2 from '../data/report-caso2.json';
+import { barChart, C, n1 } from '../scripts/report-lib';
+
+// Miniaturas calculadas con los mismos datos de los informes (no son imágenes).
+const slQ = c1.colas.map((_, q) => { const t = [0, 0, 0].map((_, m) => c1.qm[q][m]).reduce((a, r) => a.map((v, k) => v + r[k]), [0, 0, 0, 0, 0, 0]); return (100 * t[3]) / t[0]; });
+const occQ = c2.colas.map((_, q) => {
+  let busy = 0, avail = 0;
+  c2.agentes.forEach((a, i) => { if (a[2] === q) c2.am[i].forEach((r) => { busy += r[3] + r[4]; avail += r[2]; }); });
+  return (100 * busy) / (busy + avail);
+});
+const previews: Record<string, string> = {
+  'aht-sla-abandono': barChart({ labels: c1.colas, series: [{ name: 'SL 80/20 (%)', color: C.blue, values: slQ }], max: 100, fmt: n1, unit: ' %', target: { value: 80, label: 'Meta 80 %' }, height: 220, ariaLabel: 'Miniatura: nivel de servicio por cola frente a la meta de 80 por ciento' }),
+  'productividad-agentes': barChart({ labels: c2.colas, series: [{ name: 'Ocupación (%)', color: C.navy, values: occQ }], max: 100, fmt: n1, unit: ' %', height: 220, ariaLabel: 'Miniatura: ocupación por cola' }),
+};
+import photo from '../assets/john-zapata.jpg';
+const casos = (await getCollection('casos', ({ data }) => !data.borrador)).sort((a, b) => a.data.orden - b.data.orden);
+---
+<BaseLayout nav="dark" description={site.headline}>
+  <section class="hero container" id="inicio" slot="hero">
+    <div class="accent-bar">
+      <div>
+        <p class="hero-kicker">{site.location} · Analista de BI de operaciones</p>
+        <h1>{site.name}</h1>
+        <p class="hero-lead">Convierto datos de operación <em>de contact center en decisiones.</em></p>
+        <p class="hero-sub">{site.heroSub}</p>
+        <div class="hero-chips" aria-label="Herramientas">
+          {tools.map((t) => <span class="chip chip-on-dark"><span class="chip-dot"></span>{t}</span>)}
+        </div>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="#casos">Ver casos</a>
+          <a class="btn btn-secondary btn-lg" href={site.cvPath} download data-track="cv" data-track-case="hero">Descargar HV</a>
+          <a class="btn btn-ghost btn-lg" href={site.linkedin} target="_blank" rel="noopener" data-track="linkedin" data-track-case="hero">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="casos">
+    <div class="container">
+      <div class="section-head">
+        <p class="section-kicker">Portafolio</p>
+        <h2>Casos demostrativos</h2>
+        <p>Tableros de Power BI con datos sintéticos, para mostrar cómo estructuro un problema de operaciones, el modelo y la lectura del indicador. No representan una operación ni resultados reales.</p>
+      </div>
+      <div class="card-grid card-grid-2">
+        {casos.map((c) => (
+          <CaseCard
+            href={`/casos/${c.id}/`}
+            caso={c.id}
+            titulo={c.data.titulo}
+            resumen={c.data.resumen}
+            etiquetas={c.data.etiquetas}
+            preview={previews[c.id]}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="stack">
+    <div class="container">
+      <div class="section-head">
+        <p class="section-kicker">Herramientas</p>
+        <h2>Stack técnico</h2>
+        <p>El mismo set con el que construyo reporting y MIS de operaciones en contact center y BPO.</p>
+      </div>
+      <div class="stack-list">
+        {stack.map((g) => (
+          <div class="stack-item"><strong>{g.name}</strong><span>{g.blurb}</span></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="enfoque">
+    <div class="container">
+      <div class="section-head">
+        <p class="section-kicker">Método</p>
+        <h2>Cómo trabajo un indicador</h2>
+        <p>Cada caso del sitio sigue este orden: de la pregunta de negocio al código que la sostiene.</p>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <h3>Pregunta de negocio</h3>
+          <p>Qué decisión se va a tomar y qué umbral importa: un SLA 80/20, un AHT o la ocupación de un equipo.</p>
+        </article>
+        <article class="step">
+          <h3>Modelo</h3>
+          <p>Hechos y dimensiones en esquema estrella, con granos claros y relaciones que el tablero puede filtrar.</p>
+        </article>
+        <article class="step">
+          <h3>Tablero</h3>
+          <p>Un informe de Power BI que se puede cortar por cola, franja o equipo, no solo un número de portada.</p>
+        </article>
+        <article class="step">
+          <h3>Decisión</h3>
+          <p>Hallazgos leíbles: dónde se rompe la meta, en qué franja y qué implica para la operación.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="sobre">
+    <div class="container about">
+      <Picture
+        class="about-photo"
+        src={photo}
+        formats={['avif', 'webp']}
+        alt="Retrato de John Edison Zapata, analista de BI de operaciones, sobre fondo gris"
+        widths={[200, 280, 560, 1024]}
+        sizes="(max-width: 960px) 200px, 280px"
+        width={280}
+        height={280}
+      />
+      <div>
+        <p class="section-kicker">Sobre mí</p>
+        <h2>{site.role}</h2>
+        <p class="lead">Soy analista de BI de operaciones. Llevo 7 años construyendo los reportes y tableros con los que se gestionan operaciones de contact center y BPO, y antes de eso trabajé directamente en la operación. Por eso sé qué indicadores mira un líder cada mañana y por qué. Trabajo con Power BI, SQL, DAX, Power Query y Power Automate para convertir datos de productividad, ventas, AHT y SLA en tableros claros que ayudan a tomar decisiones a tiempo.</p>
+        <p>Hoy quiero llevar esa forma de trabajar a operaciones de otros sectores, como logística, servicios o retail, donde medir bien el día a día también marca la diferencia. Si tu equipo necesita entender mejor su operación con datos, escríbeme por LinkedIn y conversemos.</p>
+        <p><a class="btn btn-primary btn-lg" href={site.linkedin} target="_blank" rel="noopener" data-track="linkedin" data-track-case="sobre">Hablemos en LinkedIn</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="contacto">
+    <div class="container">
+      <div class="contact-box">
+        <div>
+          <h2>¿Hablamos de un rol de analista BI, reporting o MIS?</h2>
+          <p>El canal principal es LinkedIn. La hoja de vida está en PDF.</p>
+        </div>
+        <div class="contact-actions">
+          <a class="btn btn-primary btn-lg" href={site.linkedin} target="_blank" rel="noopener" data-track="linkedin" data-track-case="contacto">Hablemos en LinkedIn</a>
+          <a class="btn btn-secondary btn-lg" href={site.cvPath} download data-track="cv" data-track-case="contacto">Descargar HV</a>
+        </div>
+      </div>
+      <div class="footer">
+        <span>{site.name} · {site.location}</span>
+        <span>Casos con datos ficticios</span>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
